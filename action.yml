@@ -1,0 +1,27 @@
+name: Security headers check
+description: Lists the browser security headers one web address does not send. Fails only if asked to.
+inputs:
+  url:
+    description: Address to check, starting with http:// or https://
+    required: true
+  fail-on-missing:
+    description: Set to "true" to fail the step when a header is missing
+    required: false
+    default: "false"
+outputs:
+  missing-count:
+    description: Number of missing headers
+    value: ${{ steps.check.outputs.missing-count }}
+  missing:
+    description: Comma-separated names of the missing headers
+    value: ${{ steps.check.outputs.missing }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_FAIL_ON_MISSING: ${{ inputs.fail-on-missing }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: python3 -I "$ACTION_DIR/check_headers.py"
